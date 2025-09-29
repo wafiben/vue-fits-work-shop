@@ -1,18 +1,40 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import Counter from "./Counter.vue"
+import { ref, onMounted } from "vue";
+import axios from "axios";
+import Card from "./Card.vue";
 
-defineProps<{ msg: string }>();
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
 
-const count = ref(0);
+const users = ref<User[]>([]);
+
+const fetchUsers = async () => {
+  try {
+    const response = await axios.get<User[]>(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+    users.value = response.data;
+  } catch (error) {
+    throw new Error("Failed to fetch users");
+  }
+};
+
+onMounted(() => {
+  fetchUsers();
+});
 </script>
 
 <template>
-  <Counter />
+  <div>
+    <h1>Users List</h1>
+    <Card
+      v-for="user in users"
+      :key="user.id"
+      :name="user.name"
+      :email="user.email"
+    />
+  </div>
 </template>
-
-<style scoped>
-.read-the-docs {
-  color: #888;
-}
-</style>
